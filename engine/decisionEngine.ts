@@ -1,24 +1,123 @@
-import { MorningScanData } from "../types/MorningScan";
+import { MarketFacts } from "../types/MorningScan";
+
+export interface Recommendation {
+  environment: "Trending" | "Rotation" | "Neutral";
+
+  confidence: number;
+
+  setup: string;
+
+  direction: "Long" | "Short" | "Neutral";
+
+  status: "WAIT" | "READY" | "INVALID";
+
+  reason: string;
+
+  nextDecisionLevel: string;
+
+  trendScore: number;
+}
 
 export function analyzeMorningScan(
-  scan: MorningScanData
-) {
+  facts: MarketFacts
+): Recommendation {
+
   let trendScore = 0;
 
-  if (scan.edgefulBias === "Bullish")
+  // Weekly Context
+  if (facts.weeklyContext === "Above Weekly VAH")
     trendScore += 2;
 
-  if (scan.overnightInventory === "Long")
+  if (facts.weeklyContext === "Below Weekly VAL")
+    trendScore += 2;
+
+  // Opening Location
+  if (facts.openLocation !== "Inside Yesterday Range")
     trendScore += 1;
 
-  if (scan.weeklyContext === "Above Weekly VAH")
+  // Overnight Inventory
+  if (facts.overnightInventory !== "Balanced")
     trendScore += 1;
 
-  return {
+  // News
+  if (facts.newsToday === "Yes")
+    trendScore += 1;
+
+  // Edgeful Bias
+  if (facts.edgefulBias !== "Neutral")
+    trendScore += 1;
+
+  let environment:
+    | "Trending"
+    | "Rotation"
+    | "Neutral";
+
+  if (trendScore >= 6)
+    environment = "Trending";
+  else if (trendScore <= 2)
+    environment = "Rotation";
+  else
+    environment = "Neutral";
+
+  let recommendation: Recommendation = {
+    environment,
+    confidence: Math.min(95, trendScore * 15 + 20),
+    setup: "",
+    direction: "Neutral",
+    status: "WAIT",
+    reason: "",
+    nextDecisionLevel: "",
     trendScore,
-    environment:
-      trendScore >= 3
-        ? "Trending"
-        : "Rotational",
   };
+
+  if (environment === "Trending") {
+
+    recommendation.setup =
+      "Opening Drive Continuation";
+
+    recommendation.direction =
+      facts.edgefulBias === "Bearish"
+        ? "Short"
+        : "Long";
+
+    recommendation.reason =
+      "Strong directional conditions detected.";
+
+    recommendation.nextDecisionLevel =
+      "Opening Range High / Low";
+
+  }
+
+  else if (environment === "Rotation") {
+
+    recommendation.setup =
+      "Previous Day Value Reversal";
+
+    recommendation.direction = "Neutral";
+
+    recommendation.reason =
+      "Balanced auction likely.";
+
+    recommendation.nextDecisionLevel =
+      "Previous Day VAH / VAL";
+
+  }
+
+  else {
+
+    recommendation.setup =
+      "Wait for Confirmation";
+
+    recommendation.direction = "Neutral";
+
+    recommendation.reason =
+      "Insufficient directional evidence.";
+
+    recommendation.nextDecisionLevel =
+      "Developing POC";
+
+  }
+
+  return recommendation;
+
 }
