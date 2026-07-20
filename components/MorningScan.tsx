@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import RecommendationCard from "./RecommendationCard";
+import { analyzeMorningScan } from "../engine/decisionEngine";
+import { MarketFacts } from "../types/MorningScan";
 
 export default function MorningScan() {
   const [weeklyContext, setWeeklyContext] = useState("");
@@ -9,16 +12,23 @@ export default function MorningScan() {
   const [newsToday, setNewsToday] = useState("");
   const [edgefulBias, setEdgefulBias] = useState("");
 
-  function analyze() {
-    console.log({
-      weeklyContext,
-      openLocation,
-      overnightInventory,
-      newsToday,
-      edgefulBias,
-    });
+  const [result, setResult] = useState<ReturnType<
+    typeof analyzeMorningScan
+  > | null>(null);
 
-    alert("Morning Scan Saved!");
+  function analyze() {
+    const facts: MarketFacts = {
+      weeklyContext: weeklyContext as MarketFacts["weeklyContext"],
+      openLocation: openLocation as MarketFacts["openLocation"],
+      overnightInventory:
+        overnightInventory as MarketFacts["overnightInventory"],
+      newsToday: newsToday as MarketFacts["newsToday"],
+      edgefulBias: edgefulBias as MarketFacts["edgefulBias"],
+    };
+
+    const recommendation = analyzeMorningScan(facts);
+
+    setResult(recommendation);
   }
 
   return (
@@ -93,6 +103,19 @@ export default function MorningScan() {
         Analyze Morning Scan
       </button>
 
+      {result && (
+        <RecommendationCard
+          environment={result.environment}
+          trendScore={result.trendScore}
+          confidence={result.confidence}
+          setup={result.setup}
+          direction={result.direction}
+          status={result.status}
+          reason={result.reason}
+          nextDecisionLevel={result.nextDecisionLevel}
+        />
+      )}
+
     </div>
   );
 }
@@ -127,7 +150,10 @@ function Question({
         </option>
 
         {options.map((option) => (
-          <option key={option}>
+          <option
+            key={option}
+            value={option}
+          >
             {option}
           </option>
         ))}
