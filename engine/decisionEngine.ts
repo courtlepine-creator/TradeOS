@@ -18,6 +18,7 @@ export interface Recommendation {
   trendScore: number;
 }
 
+<<<<<<< HEAD
 export function analyzeMorningScan(
   facts: MarketFacts
 ): Recommendation {
@@ -38,6 +39,47 @@ export function analyzeMorningScan(
   // Overnight Inventory
   if (facts.overnightInventory !== "Balanced")
     trendScore += 1;
+=======
+export function analyzeMorningScan(scan: MorningScanData) {
+  let trendScore = 0;
+
+  if (scan.edgefulBias === "Bullish") trendScore += 2;
+  if (scan.edgefulBias === "Bearish") trendScore -= 2;
+
+  if (scan.weeklyContext === "Above Weekly VAH") trendScore += 2;
+  if (scan.weeklyContext === "Below Weekly VAL") trendScore -= 2;
+
+  if (scan.overnightInventory === "Long") trendScore += 1;
+  if (scan.overnightInventory === "Short") trendScore -= 1;
+
+  const environment =
+    Math.abs(trendScore) >= 3 ? "Trending" : "Rotational";
+
+  const direction =
+    trendScore >= 0 ? "Bullish" : "Bearish";
+
+  let setup = "";
+  let status = "";
+  let reason = "";
+  let nextDecisionLevel = "";
+  let confidence = 50;
+
+  if (environment === "Trending") {
+    setup = "Trend Continuation";
+    confidence = 85;
+    status = "WAIT FOR PULLBACK";
+    reason =
+      "Trend conditions are favorable. Wait for confirmation before entering.";
+    nextDecisionLevel = "Developing POC";
+  } else {
+    setup = "Value Area Rotation";
+    confidence = 70;
+    status = "LOOK FOR FADE";
+    reason =
+      "Market is balanced. Expect rotation until value is accepted or rejected.";
+    nextDecisionLevel = "VAH / VAL";
+  }
+>>>>>>> 59f6fec (Built TradeOS v0.2 recommendation engine)
 
   // News
   if (facts.newsToday === "Yes")
@@ -68,6 +110,16 @@ export function analyzeMorningScan(
     reason: "",
     nextDecisionLevel: "",
     trendScore,
+<<<<<<< HEAD
+=======
+    environment,
+    direction,
+    setup,
+    status,
+    reason,
+    confidence,
+    nextDecisionLevel,
+>>>>>>> 59f6fec (Built TradeOS v0.2 recommendation engine)
   };
 
   if (environment === "Trending") {

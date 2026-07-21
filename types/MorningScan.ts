@@ -1,9 +1,14 @@
 export interface MarketFacts {
-  // Weekly Context
+  // Weekly
   weeklyContext:
     | "Above Weekly VAH"
     | "Inside Weekly Value"
     | "Below Weekly VAL";
+
+  weeklyPOCPosition?:
+    | "Above"
+    | "At"
+    | "Below";
 
   // Previous Day
   openLocation:
@@ -11,11 +16,31 @@ export interface MarketFacts {
     | "Inside Yesterday Range"
     | "Below Yesterday Low";
 
+  yesterdayPOCPosition?:
+    | "Above"
+    | "At"
+    | "Below";
+
   // Overnight
   overnightInventory:
     | "Long"
     | "Balanced"
     | "Short";
+
+  overnightExcess?:
+    | "Yes"
+    | "No";
+
+  // Gap
+  gapType?:
+    | "Gap Up"
+    | "Gap Down"
+    | "No Gap";
+
+  gapFilled?:
+    | "Yes"
+    | "No"
+    | "Not Yet";
 
   // News
   newsToday:
@@ -29,5 +54,4 @@ export interface MarketFacts {
     | "Bearish";
 }
 
-// Keep compatibility with the existing code while we transition.
 export type MorningScanData = MarketFacts;

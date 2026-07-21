@@ -12,9 +12,9 @@ export default function MorningScan() {
   const [newsToday, setNewsToday] = useState("");
   const [edgefulBias, setEdgefulBias] = useState("");
 
-  const [result, setResult] = useState<ReturnType<
-    typeof analyzeMorningScan
-  > | null>(null);
+  const [result, setResult] = useState<
+    ReturnType<typeof analyzeMorningScan> | null
+  >(null);
 
   function analyze() {
     const facts: MarketFacts = {
@@ -26,81 +26,92 @@ export default function MorningScan() {
       edgefulBias: edgefulBias as MarketFacts["edgefulBias"],
     };
 
-    const recommendation = analyzeMorningScan(facts);
-
-    setResult(recommendation);
+    setResult(analyzeMorningScan(facts));
   }
 
   return (
-    <div className="rounded-xl bg-slate-900 p-6">
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-4xl font-bold">
+          Pre-Market Scan
+        </h1>
 
-      <h2 className="text-2xl font-bold mb-6">
-        Morning Scan
-      </h2>
+        <p className="text-slate-400 mt-2">
+          Answer the objective market questions before the open.
+        </p>
+      </div>
 
-      <div className="space-y-5">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section title="Weekly Structure">
+          <Question
+            label="Current Price vs Weekly Value"
+            value={weeklyContext}
+            setValue={setWeeklyContext}
+            options={[
+              "Above Weekly VAH",
+              "Inside Weekly Value",
+              "Below Weekly VAL",
+            ]}
+          />
+        </Section>
 
-        <Question
-          label="Weekly Context"
-          value={weeklyContext}
-          setValue={setWeeklyContext}
-          options={[
-            "Above Weekly VAH",
-            "Inside Weekly Value",
-            "Below Weekly VAL",
-          ]}
-        />
+        <Section title="Previous Day Structure">
+          <Question
+            label="Where did we open?"
+            value={openLocation}
+            setValue={setOpenLocation}
+            options={[
+              "Above Yesterday High",
+              "Inside Yesterday Range",
+              "Below Yesterday Low",
+            ]}
+          />
+        </Section>
 
-        <Question
-          label="Today's Open"
-          value={openLocation}
-          setValue={setOpenLocation}
-          options={[
-            "Above Yesterday High",
-            "Inside Yesterday Range",
-            "Below Yesterday Low",
-          ]}
-        />
+        <Section title="Overnight Auction">
+          <Question
+            label="Overnight Inventory"
+            value={overnightInventory}
+            setValue={setOvernightInventory}
+            options={[
+              "Long",
+              "Balanced",
+              "Short",
+            ]}
+          />
+        </Section>
 
-        <Question
-          label="Overnight Inventory"
-          value={overnightInventory}
-          setValue={setOvernightInventory}
-          options={[
-            "Long",
-            "Balanced",
-            "Short",
-          ]}
-        />
+        <Section title="Risk Events">
+          <Question
+            label="High Impact News Today"
+            value={newsToday}
+            setValue={setNewsToday}
+            options={[
+              "Yes",
+              "No",
+            ]}
+          />
+        </Section>
 
-        <Question
-          label="High Impact News"
-          value={newsToday}
-          setValue={setNewsToday}
-          options={[
-            "Yes",
-            "No",
-          ]}
-        />
-
-        <Question
-          label="Edgeful Bias"
-          value={edgefulBias}
-          setValue={setEdgefulBias}
-          options={[
-            "Bullish",
-            "Neutral",
-            "Bearish",
-          ]}
-        />
-
+        <Section title="Directional Bias">
+          <Question
+            label="Higher Timeframe / Edgeful Bias"
+            value={edgefulBias}
+            setValue={setEdgefulBias}
+            options={[
+              "Bullish",
+              "Neutral",
+              "Bearish",
+            ]}
+          />
+        </Section>
       </div>
 
       <button
         onClick={analyze}
-        className="mt-8 w-full rounded-lg bg-blue-600 py-3 font-semibold hover:bg-blue-500"
+        className="w-full rounded-xl bg-blue-600 py-4 text-lg font-semibold hover:bg-blue-500 transition"
       >
-        Analyze Morning Scan
+        Generate Trade Plan
       </button>
 
       {result && (
@@ -115,7 +126,24 @@ export default function MorningScan() {
           nextDecisionLevel={result.nextDecisionLevel}
         />
       )}
+    </div>
+  );
+}
 
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+      <h2 className="mb-4 text-xl font-semibold">
+        {title}
+      </h2>
+
+      {children}
     </div>
   );
 }
@@ -135,31 +163,23 @@ function Question({
 }: QuestionProps) {
   return (
     <div>
-
-      <label className="block mb-2 font-medium">
+      <label className="mb-2 block font-medium text-slate-300">
         {label}
       </label>
 
       <select
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="w-full rounded-lg bg-slate-800 border border-slate-700 p-3"
+        className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white focus:border-blue-500 focus:outline-none"
       >
-        <option value="">
-          Select...
-        </option>
+        <option value="">Select...</option>
 
         {options.map((option) => (
-          <option
-            key={option}
-            value={option}
-          >
+          <option key={option} value={option}>
             {option}
           </option>
         ))}
-
       </select>
-
     </div>
   );
 }

@@ -1,4 +1,4 @@
-type Props = {
+type RecommendationCardProps = {
   environment: string;
   trendScore: number;
   confidence: number;
@@ -18,106 +18,90 @@ export default function RecommendationCard({
   status,
   reason,
   nextDecisionLevel,
-}: Props) {
-  const statusColor =
-    status === "READY"
-      ? "bg-green-600"
-      : status === "WAIT"
-      ? "bg-yellow-500 text-black"
-      : "bg-red-600";
-
+}: RecommendationCardProps) {
   return (
-    <div className="mt-8 rounded-xl bg-slate-800 border border-slate-700 p-6">
+    <div className="mt-8 rounded-xl bg-slate-900 p-6">
 
-      <h2 className="text-2xl font-bold mb-6">
+      <h2 className="mb-6 text-2xl font-bold">
         Trade Recommendation
       </h2>
 
-      <div className="grid grid-cols-2 gap-6">
-
-        <InfoCard
-          title="Environment"
-          value={environment}
-        />
-
-        <InfoCard
-          title="Confidence"
-          value={`${confidence}%`}
-        />
-
-        <InfoCard
-          title="Best Setup"
-          value={setup}
-        />
-
-        <InfoCard
-          title="Direction"
-          value={direction}
-        />
-
-        <InfoCard
-          title="Trend Score"
-          value={trendScore.toString()}
-        />
+      <div className="space-y-5">
 
         <div>
-          <p className="text-slate-400 text-sm mb-2">
+          <p className="text-slate-400">
+            Market Environment
+          </p>
+          <p className="text-xl font-semibold">
+            {environment}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-slate-400">
+            Direction
+          </p>
+          <p className="text-xl font-semibold">
+            {direction}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-slate-400">
+            Trend Score
+          </p>
+          <p className="text-3xl font-bold text-green-400">
+            {trendScore}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-slate-400">
+            Confidence
+          </p>
+          <p className="text-3xl font-bold text-blue-400">
+            {confidence}%
+          </p>
+        </div>
+
+        <div>
+          <p className="text-slate-400">
+            Primary Setup
+          </p>
+          <p className="text-xl">
+            {setup}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-slate-400">
             Status
           </p>
-
-          <span
-            className={`rounded-lg px-4 py-2 font-bold ${statusColor}`}
-          >
+          <p className="rounded-lg bg-slate-800 p-3 font-semibold text-yellow-300">
             {status}
-          </span>
+          </p>
+        </div>
+
+        <div>
+          <p className="text-slate-400">
+            Reason
+          </p>
+          <p>
+            {reason}
+          </p>
+        </div>
+
+        <div>
+          <p className="text-slate-400">
+            Next Decision Level
+          </p>
+          <p className="font-semibold text-cyan-300">
+            {nextDecisionLevel}
+          </p>
         </div>
 
       </div>
 
-      <div className="mt-8 rounded-lg bg-slate-900 p-5">
-
-        <p className="text-slate-400 text-sm">
-          Reason
-        </p>
-
-        <p className="mt-2 text-lg">
-          {reason}
-        </p>
-
-      </div>
-
-      <div className="mt-4 rounded-lg bg-slate-900 p-5">
-
-        <p className="text-slate-400 text-sm">
-          Next Decision Level
-        </p>
-
-        <p className="mt-2 text-lg font-semibold text-cyan-400">
-          {nextDecisionLevel}
-        </p>
-
-      </div>
-
-    </div>
-  );
-}
-
-function InfoCard({
-  title,
-  value,
-}: {
-  title: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-lg bg-slate-900 p-4">
-      <p className="text-slate-400 text-sm">
-        {title}
-      </p>
-
-      <p className="mt-2 text-xl font-bold">
-        {value}
-      </p>
     </div>
   );
 }
